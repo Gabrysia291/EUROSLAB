@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EuroSlab – strop płaski wg EC2</title>
+<meta name="claude:search" content="Kalkulator stanów granicznych żelbetowego stropu płaskiego według PN-EN 1992-1-1: momenty metodą pasm, zbrojenie, przebicie, ugięcia, rysy i słup. Użytkownik zmienia dane i widzi rzut stropu z wynikami, pełny tok obliczeń, porównanie z wynikami MES oraz analizę parametryczną. Biało-czarny, techniczny układ z żółtym akcentem przekroczeń, podobny do arkusza obliczeniowego.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#5b5b57,#a9a9a3);--con:light-dark(#d8d8d4,#3a3a37);--con2:light-dark(#efefec,#262624);--line:light-dark(#c9c9c4,#4a4a46);--acc:#ffe600;--bad:light-dark(#b00020,#ff7a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+h3{font-size:19px;margin:22px 0 8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+p.lead{color:var(--mute);max-width:70ch;margin:4px 0 18px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:64px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.ok{color:inherit}.no{background:var(--acc);color:#111}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;inset-inline-start:0;width:36vw;background:var(--bg)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{padding:18px 0 10px}
+header .top{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;align-items:baseline}
+header h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05}
+header .who{color:var(--mute);font-size:14px}
+nav.scroll{display:flex;gap:4px;padding:10px 0;position:static;background:var(--bg);border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:4px;white-space:nowrap;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--con2);outline:2px solid var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+</style>
+<header class="wrap">
+  <div class="top">
+    <h1>EuroSlab · strop płaski wg PN-EN 1992-1-1</h1>
+    <div class="who">inż. Gabriela Szczurek · Politechnika Krakowska, WIL, KBI · promotor dr Jacek Dębowski</div>
+  </div>
+</header>
+<nav class="scroll wrap" aria-label="Sekcje">
+  <a href="#dane">Dane i rzut</a><a href="#tok">Tok obliczeń</a><a href="#ugiecia">Ugięcia A/B/C</a><a href="#robot">Porównanie z MES</a><a href="#mathcad">Zgodność z Mathcadem</a><a href="#param">Analiza parametryczna</a>
+</nav>
+
+<style>
+#dane{border-top:0;padding-top:24px}
+.hero{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+form fieldset{border:0;padding:0;margin:0 0 14px}
+legend{font-weight:600;font-size:15px;margin-bottom:6px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center;margin:6px 0}
+.f label{font-size:15px}
+.f small{color:var(--mute)}
+input,select{font:16px "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 8px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+button{font:500 15px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+details summary{cursor:pointer;font-weight:600;font-size:15px;padding:8px 0}
+.planbox{background:var(--con2);padding:14px;border-radius:2px}
+#plan{width:100%;height:auto;display:block}
+.gov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:600px){.gov{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:44px;font-weight:500;line-height:1}
+.mute{color:var(--mute);font-size:14px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:14px}
+.track{position:relative;height:14px;background:var(--bg);border:1px solid var(--line)}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.track i.x{background:var(--acc);border-right:2px solid #111}
+.track b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}
+.seg button{min-height:40px;padding:6px 12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<section id="dane">
+ <div class="wrap hero">
+  <form id="inp" autocomplete="off">
+   <fieldset><legend>Geometria</legend>
+    <div class="f"><label for="L">Rozpiętość przęseł L = l₂ <small>[m]</small></label><input id="L" type="number" step="0.25" min="4" max="12" value="8"></div>
+    <div class="f"><label for="h">Grubość płyty h <small>[mm]</small></label><input id="h" type="number" step="10" min="150" max="400" value="250"></div>
+    <div class="f"><label for="bc">Bok słupa b_c <small>[mm]</small></label><input id="bc" type="number" step="50" min="250" max="900" value="500"></div>
+   </fieldset>
+   <fieldset><legend>Materiały i otulina</legend>
+    <div class="f"><label for="cls">Klasa betonu</label><select id="cls"><option>C25/30</option><option selected>C30/37</option><option>C35/45</option><option>C40/50</option></select></div>
+    <div class="f"><label for="cnom">Otulina c_nom <small>[mm]</small></label><input id="cnom" type="number" step="5" min="15" max="60" value="30"></div>
+    <div class="f"><label for="dpr">Średnica prętów płyty <small>[mm]</small></label><input id="dpr" type="number" step="2" min="8" max="25" value="12"></div>
+   </fieldset>
+   <fieldset><legend>Obciążenia</legend>
+    <div class="f"><label for="gk2">Warstwy wykończeniowe g_k2 <small>[kN/m²]</small></label><input id="gk2" type="number" step="0.1" min="0" value="1.5"></div>
+    <div class="f"><label for="qk">Obciążenie użytkowe q_k <small>[kN/m²]</small></label><input id="qk" type="number" step="0.5" min="0" value="3"></div>
+    <div class="f"><label for="qsc">Ścianki działowe q_sc <small>[kN/m²]</small></label><input id="qsc" type="number" step="0.1" min="0" value="1.2"></div>
+   </fieldset>
+   <details><summary>Parametry szczegółowe</summary>
+    <div class="f"><label for="psi0">ψ₀</label><input id="psi0" type="number" step="0.1" value="0.7"></div>
+    <div class="f"><label for="psi2">ψ₂</label><input id="psi2" type="number" step="0.1" value="0.3"></div>
+    <div class="f"><label for="phi">Współczynnik pełzania φ</label><input id="phi" type="number" step="0.1" value="2.5"></div>
+    <div class="f"><label for="kcss">Udział pasma słupowego – podpora</label><input id="kcss" type="number" step="0.05" min="0.6" max="0.8" value="0.75"></div>
+    <div class="f"><label for="kcsp">Udział pasma słupowego – przęsło</label><input id="kcsp" type="number" step="0.05" min="0.5" max="0.7" value="0.6"></div>
+    <div class="f"><label for="ns">Liczba stropów nad słupem piwnicy</label><input id="ns" type="number" step="1" min="1" value="6"></div>
+    <div class="f"><label for="Hsl">Wysokość słupa (piwnica–stropodach) <small>[m]</small></label><input id="Hsl" type="number" step="0.5" value="21.5"></div>
+    <div class="f"><label for="nb">Zbrojenie słupa: liczba prętów</label><input id="nb" type="number" step="1" min="4" value="8"></div>
+    <div class="f"><label for="db">Zbrojenie słupa: średnica <small>[mm]</small></label><input id="db" type="number" step="2" min="12" value="20"></div>
+   </details>
+   <div class="btns"><button type="button" class="pri" id="reset">Dane modelu z pracy</button><button type="button" id="copy">Kopiuj wyniki</button></div>
+   <p class="mute" id="copymsg"></p>
+  </form>
+  <div>
+   <div class="planbox">
+    <div class="seg" role="group" aria-label="Wariant ugięć na rzucie">
+      <button type="button" data-v="A" aria-pressed="true">Ugięcia – wariant A</button><button type="button" data-v="B" aria-pressed="false">wariant B</button><button type="button" data-v="C" aria-pressed="false">wariant C</button>
+    </div>
+    <svg id="plan" viewBox="0 0 900 560" role="img" aria-label="Rzut stropu z ugięciami pól"></svg>
+   </div>
+   <div class="gov">
+    <div><div class="mute">Warunek miarodajny</div><div class="big" id="gmax"></div><div id="gname"></div></div>
+    <div class="bars" id="gbars"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.tok h3{border-top:1px solid var(--line);padding-top:16px}
+.tok td:nth-child(2){color:var(--mute);font-size:14px}
+.tok td.r{font-size:13px;color:var(--mute)}
+</style>
+<section id="tok"><div class="wrap tok">
+ <h2>Tok obliczeń</h2>
+ <p class="lead">Ten sam tok co w arkuszu Mathcad (p. 4–12): metoda pasm z momentami belki ciągłej 5-przęsłowej, rozdział na pasma wg zał. I, zbrojenie, przebicie, ugięcia metodą dokładną (7.4.3), rysy i nośność słupa.</p>
+ <div id="tokout"></div>
+</div></section>
+
+<section id="ugiecia"><div class="wrap">
+ <h2>Ugięcia długotrwałe – warianty A, B, C</h2>
+ <p class="lead">A: jedno ζ dla całego pola, podparcie przegubowe na słupach skrajnych. B: ζ osobno dla każdego pasma i przęsła. C: jak B, a dodatkowo częściowe utwierdzenie płyty na słupach skrajnych, M_t,max = 0,17·b_e·d²·f_ck (zał. I.1.2(5)).</p>
+ <div class="scroll"><table id="ugt"></table></div>
+ <div id="ugbars" class="bars" style="margin-top:18px"></div>
+</div></section>
+
+<style>
+#robot .f{grid-template-columns:minmax(0,1fr) 96px 96px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px}
+@media(max-width:860px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.warn{background:var(--acc);color:#111;padding:8px 12px;font-size:15px}
+</style>
+<section id="robot"><div class="wrap">
+ <h2>Porównanie z modelem MES (Autodesk Robot)</h2>
+ <p class="lead">Wyniki odczytane z modelu MES budynku (strop nad parterem, kombinacje 9: SGN 6.10b i 11: SGU quasi-stała). Δ = |W_aplikacja − W_MES| / W_MES · 100 %. Wartości z Robota można nadpisać; dla odczytów z mapy można podać zakres od–do.</p>
+ <p id="rwarn"></p>
+ <div class="rgrid">
+  <form id="rob" autocomplete="off"></form>
+  <div class="scroll"><table id="rtab" class="stack"></table></div>
+ </div>
+</div></section>
+
+<section id="mathcad"><div class="wrap">
+ <h2>Zgodność z arkuszem Mathcad</h2>
+ <p class="lead">Weryfikacja implementacji: dla danych modelu z pracy aplikacja powinna dawać te same wartości co arkusz PTC Mathcad Prime. Po zmianie danych porównanie nie ma sensu i jest ukryte.</p>
+ <p id="mstat"></p>
+ <div class="scroll"><table id="mtab"></table></div>
+</div></section>
+
+<style>
+#pchart{width:100%;height:380px;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px 0}
+.leg span::before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--c)}
+</style>
+<section id="param"><div class="wrap">
+ <h2>Analiza parametryczna</h2>
+ <p class="lead">Jak zmiana jednego parametru wpływa na wskaźniki wykorzystania i na to, który stan graniczny decyduje. Pozostałe dane jak w formularzu.</p>
+ <div class="seg" role="group" aria-label="Parametr" id="pseg">
+  <button type="button" data-p="h" aria-pressed="true">Grubość płyty h</button><button type="button" data-p="L" aria-pressed="false">Rozpiętość L</button><button type="button" data-p="qk" aria-pressed="false">Obciążenie q_k</button><button type="button" data-p="bc" aria-pressed="false">Bok słupa b_c</button>
+ </div>
+ <div class="leg" id="pleg"></div>
+ <svg id="pchart" role="img" aria-label="Wykres wskaźników wykorzystania"></svg>
+ <div class="scroll"><table id="ptab"></table></div>
+</div></section>
+
+<footer class="wrap" style="padding:28px 20px 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)">
+ Obliczenia wg PN-EN 1990, PN-EN 1991-1-1 i PN-EN 1992-1-1. Wyniki MES: model budynku w Autodesk Robot Structural Analysis 2027 (wersja edukacyjna). Część obliczeniowa pracy magisterskiej, Politechnika Krakowska 2027.
+</footer>
+
+<script>
+{
+const CLS={'C25/30':{fck:25,fctm:2.6,Ecm:31},'C30/37':{fck:30,fctm:2.9,Ecm:33},'C35/45':{fck:35,fctm:3.2,Ecm:34},'C40/50':{fck:40,fctm:3.5,Ecm:35}};
+const DEF={L:8,h:250,bc:500,cls:'C30/37',cnom:30,dpr:12,gk2:1.5,qk:3,qsc:1.2,psi0:0.7,psi2:0.3,phi:2.5,kcss:0.75,kcsp:0.6,ns:6,Hsl:21.5,nb:8,db:20};
+const KEYS=Object.keys(DEF);
+const $=i=>document.getElementById(i);
+const sq=Math.sqrt,PI=Math.PI;
+const fx=(v,n=2)=>Number.isFinite(v)?v.toLocaleString('pl-PL',{minimumFractionDigits:n,maximumFractionDigits:n}):'–';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function read(){const p={};for(const k of KEYS){const e=$(k);p[k]=k==='cls'?e.value:parseFloat(e.value);if(k!=='cls'&&!Number.isFinite(p[k]))p[k]=DEF[k];}return p;}
+
+function calc(p){
+ const C=CLS[p.cls],fck=C.fck,fctm=C.fctm,Ecm=C.Ecm;
+ const L=p.L,l2=L,h=p.h/1000,bc=p.bc/1000,dpr=p.dpr/1000,cnom=p.cnom/1000;
+ const d1=h-cnom-dpr/2,d2=d1-dpr,d=(d1+d2)/2;
+ const fcd=fck/1.4,fyd=500/1.15,Es=200; // MPa, MPa, GPa
+ const r={};
+ // 4–5 obciążenia i kombinacje
+ const gk1=h*25,Gk=gk1+p.gk2,Qk=p.qk+p.qsc;
+ const pEa=1.35*Gk+1.5*p.psi0*Qk,pEb=0.85*1.35*Gk+1.5*Qk,pEd=Math.max(pEa,pEb);
+ const gd=0.85*1.35*Gk,qd=1.5*Qk,pqp=Gk+p.psi2*Qk;
+ Object.assign(r,{d1,d2,d,fcd,fyd,gk1,Gk,Qk,pEa,pEb,pEd,gd,qd,pqp});
+ // 6 momenty
+ const k=l2*L*L;
+ const MB=(0.1053*gd+0.1196*qd)*k,MC=(0.0789*gd+0.1112*qd)*k,M1=(0.0779*gd+0.1*qd)*k,M2=(0.0332*gd+0.079*qd)*k;
+ const bcs=l2/2,mBcs=p.kcss*MB/bcs,mBms=(1-p.kcss)*MB/bcs,m1cs=p.kcsp*M1/bcs,m1ms=(1-p.kcsp)*M1/bcs;
+ Object.assign(r,{MB,MC,M1,M2,bcs,mBcs,mBms,m1cs,m1ms});
+ // 7 zbrojenie (na 1 m)
+ const muB=mBcs/(d1*d1*fcd*1000),xiB=1-sq(1-2*muB),zB=d1*(1-0.5*xiB),AsB=mBcs/(zB*fyd*1000);
+ const mu1=m1cs/(d1*d1*fcd*1000),xi1=1-sq(1-2*mu1),z1=d1*(1-0.5*xi1),As1=m1cs/(z1*fyd*1000);
+ const rl=AsB/d1,rp=As1/d1,Asmin=Math.max(0.26*fctm/500*d1,0.0013*d1),As1ms=Math.max(m1ms/(z1*fyd*1000),Asmin);
+ Object.assign(r,{muB,xiB,zB,AsB,mu1,xi1,z1,As1,rl,rp,Asmin,As1ms});
+ // 8 przebicie
+ const kk=Math.min(1+sq(0.2/d),2),CRd=0.18/1.4,vmin=0.035*kk**1.5*sq(fck),vRdc1=CRd*kk*Math.cbrt(100*rl*fck),vRdc=Math.max(vRdc1,vmin);
+ const nu=0.6*(1-fck/250),vRdmax=0.4*nu*fcd,fyw=Math.min(250+0.25*d*1000,fyd),sr=0.75*d;
+ const col=[['w','wewnętrzny (B2)',L*L,1.15,4*bc+4*PI*d,4*bc],['s','skrajny (A2)',L*(L/2+bc/2),1.4,3*bc+2*PI*d,Math.min(bc+3*d,3*bc)],['n','narożny (A1)',(L/2+bc/2)**2,1.5,2*bc+PI*d,Math.min(3*d,2*bc)]];
+ r.kk=kk;r.vmin=vmin;r.vRdc1=vRdc1;r.vRdc=vRdc;r.nu=nu;r.vRdmax=vRdmax;r.fyw=fyw;r.sr=sr;r.P={};
+ for(const [id,nm,A,b,u1,u0] of col){const V=pEd*A,vEd=b*V/(u1*d)/1000,v0=b*V/(u0*d)/1000,asw=Math.max((vEd-0.75*vRdc)*u1/(1.5*fyw),0);
+  r.P[id]={nm,A,b,u1,u0,V,vEd,ev:vEd/vRdc,v0,e0:v0/vRdmax,asw:asw*1000,Asw:asw*sr*1e6,uout:b*V/(vRdc*1000*d)};}
+ // 9.2 l/d
+ const rho0=sq(fck)*1e-3,K=1.2,rr=rho0/rp;
+ const lamlim=rp<=rho0?K*(11+1.5*sq(fck)*rr+3.2*sq(fck)*Math.max(rr-1,0)**1.5):K*(11+1.5*sq(fck)*rho0/rp);
+ const lam=L/d1;Object.assign(r,{rho0,lamlim,lam,eld:lam/lamlim});
+ // 9.3–9.8 ugięcia, wariant A
+ const Eceff=Ecm/(1+p.phi),ae=Es/Eceff,II=h**3/12,ne=ae*rp,xII=d1*(sq(ne*ne+2*ne)-ne),III=xII**3/3+ae*As1*(d1-xII)**2;
+ const Mcr=fctm*1000*h*h/6,zf=m=>m>Mcr?1-0.5*(Mcr/m)**2:0;
+ const mqp=p.kcsp*0.0779*pqp*k/bcs,zeta=zf(mqp),LDF=(p.kcss+p.kcsp)/2,cw=1/384,cs=1/185,BI=Eceff*1e6*II,rI=II/III,alim=L/250*1000;
+ const def=aP=>{const aI=aP*pqp*L**4/BI*1000,aII=aI*rI;return{aP,aI,aII,a:zeta*aII+(1-zeta)*aI};};
+ r.A={w:def(2*(LDF*cw+(1-LDF)*cw)),s:def(2*(LDF*cs+(1-LDF)*cw)),n:def(2*(LDF*cs+(1-LDF)*cs))};
+ Object.assign(r,{Eceff,ae,II,ne,xII,III,Mcr,mqp,zeta,LDF,cw,cs,BI,rI,alim});
+ // 9.9 wariant B
+ const f=z=>1+z*(rI-1),a0=pqp*L**4/BI*1000;
+ const mqpms=(1-p.kcsp)*0.0779*pqp*k/bcs,zms=zf(mqpms),mqp2=p.kcsp*0.0332*pqp*k/bcs,z2=zf(mqp2);
+ const fcs1=f(zeta),fms1=f(zms),f2=f(z2);
+ r.B={mqpms,zms,mqp2,z2,fcs1,fms1,f2,a0,w:2*a0*(LDF*cw*f2+(1-LDF)*cw*f2),s:2*a0*(LDF*cs*fcs1+(1-LDF)*cw*f2),n:2*a0*(LDF*cs*fcs1+(1-LDF)*cs*fms1)};
+ // 9.10 wariant C
+ const be=2*bc,Mt=0.17*be*d*d*fck*1000,aA=Mt/(pqp*l2*L*L),aB=0.1053,xi0=0.5+aA-aB;
+ const a1C=xi0*(1-xi0)/2-aA*(1-xi0)-aB*xi0,kr=(0.125-(aA+aB)/2-(aA+aB)/10)/(0.125-aB/2-aB/10),csC=kr*cs;
+ const mqpC=p.kcsp*a1C*pqp*k/bcs,zC=zf(mqpC),fcsC=f(zC),mqpmsC=(1-p.kcsp)*a1C*pqp*k/bcs,zmsC=zf(mqpmsC),fmsC=f(zmsC);
+ r.C={be,Mt,aA,aB,xi0,a1C,kr,csC,mqpC,zC,fcsC,mqpmsC,zmsC,fmsC,w:r.B.w,s:2*a0*(LDF*csC*fcsC+(1-LDF)*cw*f2),n:2*a0*(LDF*csC*fcsC+(1-LDF)*csC*fmsC)};
+ // 10 rysy
+ const mqpB=p.kcss*0.1053*pqp*k/bcs,nt=ae*rl,xt=d1*(sq(nt*nt+2*nt)-nt),ss=mqpB/(AsB*(d1-xt/3))/1000;
+ const hcef=Math.min(2.5*(h-d1),(h-xt)/3,h/2),rpe=AsB/hcef,aes=Es/Ecm;
+ const eps=Math.max((ss-0.4*fctm/rpe*(1+aes*rpe))/(Es*1000),0.6*ss/(Es*1000)),srmax=3.4*cnom+0.8*0.5*0.425*dpr/rpe,wk=srmax*eps*1000;
+ Object.assign(r,{mqpB,nt,xt,ss,hcef,rpe,aes,eps,srmax,wk,ew:wk/0.4});
+ // 11 słup
+ const NEd=p.ns*r.P.w.V+1.35*25*bc*bc*p.Hsl,Asc=p.nb*PI*(p.db/1000)**2/4,ssc=Math.min(fyd,Es*1000*0.002),NRd=bc*bc*fcd*1000+Asc*ssc*1000;
+ Object.assign(r,{NEd,Asc,ssc,NRd,eN:NEd/NRd});
+ // 12 zestawienie
+ r.eta=[
+  ['Przebicie – słup wewnętrzny (bez zbrojenia)',r.P.w.ev,'SGN'],['Przebicie – słup skrajny (bez zbrojenia)',r.P.s.ev,'SGN'],['Przebicie – słup narożny (bez zbrojenia)',r.P.n.ev,'SGN'],
+  ['Nośność przy licu słupa – wewnętrzny',r.P.w.e0,'SGN'],['Nośność przy licu słupa – skrajny',r.P.s.e0,'SGN'],['Nośność przy licu słupa – narożny',r.P.n.e0,'SGN'],
+  ['Zginanie nad słupem: ξ_eff / ξ_lim',xiB/0.45,'SGN'],['Ściskanie słupa w piwnicy',r.eN,'SGN'],
+  ['Ugięcie – metoda uproszczona l/d',r.eld,'SGU'],['Ugięcie – pole wewnętrzne (wariant A)',r.A.w.a/alim,'SGU'],['Ugięcie – pole skrajne (wariant A)',r.A.s.a/alim,'SGU'],['Ugięcie – pole narożne (wariant A)',r.A.n.a/alim,'SGU'],
+  ['Szerokość rys nad słupem',r.ew,'SGU']];
+ return r;
+}
+
+/* ---------- rzut ---------- */
+let VAR='A';
+function plan(r,p){
+ const svg=$('plan'),W=900,H=560,m=60,sx=(W-2*m)/5,sy=(H-2*m-20)/3,X=i=>m+i*sx,Y=j=>m+j*sy;
+ const v=VAR==='A'?{w:r.A.w.a,s:r.A.s.a,n:r.A.n.a}:VAR==='B'?r.B:r.C;
+ const type=(i,j)=>{if(j===1)return i===2?'core':(i===0||i===4)?'s':'w';return(i===0||i===4)?'n':'s'};
+ let g='';
+ for(let j=0;j<3;j++)for(let i=0;i<5;i++){const t=type(i,j);
+  if(t==='core'){g+=`<rect x="${X(i)}" y="${Y(j)}" width="${sx}" height="${sy}" fill="url(#hat)" stroke="currentColor"/><text x="${X(i)+sx/2}" y="${Y(j)+sy/2+6}" text-anchor="middle" font-size="17">trzon</text>`;continue;}
+  const a=v[t],bad=a>r.alim;
+  g+=`<rect x="${X(i)}" y="${Y(j)}" width="${sx}" height="${sy}" fill="${bad?'#ffe600':'var(--con)'}" stroke="var(--bg)" stroke-width="3"/>`+
+   `<text x="${X(i)+sx/2}" y="${Y(j)+sy/2-4}" text-anchor="middle" font-size="24" font-weight="600" fill="${bad?'#111':'currentColor'}">${fx(a,1)}</text>`+
+   `<text x="${X(i)+sx/2}" y="${Y(j)+sy/2+20}" text-anchor="middle" font-size="14" fill="${bad?'#111':'currentColor'}">mm · ${({w:'wewnętrzne',s:'skrajne',n:'narożne'})[t]}</text>`;}
+ const cs=Math.max(8,Math.min(20,p.bc/1000/p.L*sx));
+ for(let j=0;j<4;j++)for(let i=0;i<6;i++){if((i===2||i===3)&&(j===1||j===2))continue;g+=`<rect x="${X(i)-cs/2}" y="${Y(j)-cs/2}" width="${cs}" height="${cs}" fill="currentColor"/>`;}
+ const lab=['D','C','B','A'];
+ for(let i=0;i<6;i++)g+=`<text x="${X(i)}" y="${m-22}" text-anchor="middle" font-size="16">${i+1}</text>`;
+ for(let j=0;j<4;j++)g+=`<text x="${m-28}" y="${Y(j)+5}" text-anchor="middle" font-size="16">${lab[j]}</text>`;
+ g+=`<text x="${m}" y="${H-12}" font-size="15">L = ${fx(p.L,2)} m · h = ${p.h} mm · ${esc(p.cls)} · limit L/250 = ${fx(r.alim,1)} mm · pola żółte – przekroczony limit</text>`;
+ svg.innerHTML=`<defs><pattern id="hat" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="currentColor" stroke-width="1.2"/></pattern></defs><g style="color:var(--ink)" fill="currentColor">${g}</g>`;
+}
+function bars(el,list){el.innerHTML=list.map(([n,e])=>{const w=Math.min(e/2,1)*100;return `<div class="bar"><span>${esc(n)}</span><span class="track"><i class="${e>1?'x':''}" style="width:${w}%"></i><b style="left:50%"></b></span><span class="n" style="text-align:right">${fx(e,2)}</span></div>`}).join('');}
+
+/* ---------- tok ---------- */
+function tok(r,p){
+ const P=r.P;const S=[
+ ['4–5. Obciążenia i kombinacje',[
+  ['g_k1','h·25 kN/m³',r.gk1,'kN/m²','PN-EN 1991-1-1, tabl. A.1'],['G_k','g_k1 + g_k2',r.Gk,'kN/m²',''],['Q_k','q_k + q_sc',r.Qk,'kN/m²','p. 6.3.1.2(8)'],
+  ['p_Ed,a','1,35·G_k + 1,5·ψ₀·Q_k',r.pEa,'kN/m²','PN-EN 1990 (6.10a)'],['p_Ed,b','0,85·1,35·G_k + 1,5·Q_k',r.pEb,'kN/m²','PN-EN 1990 (6.10b)'],['p_Ed','max(6.10a; 6.10b)',r.pEd,'kN/m²',''],
+  ['p_qp','G_k + ψ₂·Q_k',r.pqp,'kN/m²','(6.16b)']]],
+ ['6. Momenty – pasmo l₂ = L',[
+  ['M_B','(0,1053·g_d + 0,1196·q_d)·l₂·L²',r.MB,'kNm','belka 5-przęsłowa'],['M_C','(0,0789·g_d + 0,1112·q_d)·l₂·L²',r.MC,'kNm',''],['M_1','(0,0779·g_d + 0,1000·q_d)·l₂·L²',r.M1,'kNm',''],['M_2','(0,0332·g_d + 0,0790·q_d)·l₂·L²',r.M2,'kNm',''],
+  ['m_B,cs','k_cs,s·M_B / b_cs',r.mBcs,'kNm/m','zał. I, tabl. I.1'],['m_B,ms','(1 − k_cs,s)·M_B / b_cs',r.mBms,'kNm/m',''],['m_1,cs','k_cs,p·M_1 / b_cs',r.m1cs,'kNm/m',''],['m_1,ms','(1 − k_cs,p)·M_1 / b_cs',r.m1ms,'kNm/m','']]],
+ ['7. Zbrojenie płyty (na 1 m)',[
+  ['d₁ / d','h − c_nom − ϕ/2; średnia warstw',r.d1*1000,'mm',`d = ${fx(r.d*1000,0)} mm`],['μ_B','m_B,cs / (d₁²·f_cd)',r.muB,'–',''],['ξ_B','1 − √(1 − 2μ)',r.xiB,'–','ξ_lim = 0,45'],['A_s,B','m / (z·f_yd)',r.AsB*1e4,'cm²/m','górą nad słupem'],
+  ['A_s,1','m_1,cs / (z·f_yd)',r.As1*1e4,'cm²/m','dołem, przęsło skrajne'],['A_s,min','max(0,26·f_ctm/f_yk; 0,0013)·b·d',r.Asmin*1e4,'cm²/m','p. 9.2.1.1(1)'],['A_s,1,ms','max(m_1,ms/(z·f_yd); A_s,min)',r.As1ms*1e4,'cm²/m','pasmo międzysłupowe']]],
+ ['8. Przebicie',[
+  ['k','min(1 + √(200/d); 2)',r.kk,'–','(6.47)'],['v_Rd,c','max(C_Rd,c·k·(100ρ_l·f_ck)^⅓; v_min)',r.vRdc,'MPa','(6.47)'],['v_Rd,max','0,4·ν·f_cd',r.vRdmax,'MPa','(6.53)'],
+  ...['w','s','n'].flatMap(c=>[[`V_Ed (${P[c].nm})`,`p_Ed·A, A = ${fx(P[c].A,2)} m²`,P[c].V,'kN',`β = ${fx(P[c].b,2)}`],[`v_Ed / v_Rd,c`,`β·V_Ed/(u₁·d), u₁ = ${fx(P[c].u1,3)} m`,P[c].ev,'–',`v_Ed = ${fx(P[c].vEd,3)} MPa`],[`v_Ed,0 / v_Rd,max`,`β·V_Ed/(u₀·d), u₀ = ${fx(P[c].u0,3)} m`,P[c].e0,'–',''],[`A_sw`,`(v_Ed − 0,75·v_Rd,c)·u₁/(1,5·f_ywd,ef)·s_r`,P[c].Asw,'mm²',`u_out = ${fx(P[c].uout,2)} m`]])]],
+ ['9. Ugięcia (wariant A) i smukłość',[
+  ['λ_lim','K·[11 + 1,5√f_ck·ρ₀/ρ + 3,2√f_ck·(ρ₀/ρ − 1)^1,5]',r.lamlim,'–','(7.16a)'],['λ','L / d₁',r.lam,'–',`η = ${fx(r.eld,3)}`],
+  ['E_c,eff','E_cm / (1 + φ)',r.Eceff,'GPa','(7.20)'],['I_I / I_II','h³/12; x³/3 + α_e·A_s·(d − x)²',r.II*1e8,'cm⁴/m',`I_II = ${fx(r.III*1e8,0)} cm⁴/m`],['M_cr','f_ctm·h²/6',r.Mcr,'kNm/m',''],
+  ['m_qp','k_cs,p·0,0779·p_qp·l₂·L²/b_cs',r.mqp,'kNm/m',''],['ζ','1 − 0,5·(M_cr/m)²',r.zeta,'–','(7.19)'],
+  ['a_w','ζ·a_II + (1 − ζ)·a_I, c = 1/384',r.A.w.a,'mm','pole wewnętrzne'],['a_s','c = 1/185 i 1/384',r.A.s.a,'mm','pole skrajne'],['a_n','c = 1/185',r.A.n.a,'mm',`pole narożne · a_lim = ${fx(r.alim,1)} mm`]]],
+ ['10. Rysy nad słupem B',[
+  ['m_qp,B','k_cs,s·0,1053·p_qp·l₂·L²/b_cs',r.mqpB,'kNm/m',''],['σ_s','m / (A_s·(d − x/3))',r.ss,'MPa',''],['ε_sm − ε_cm','max(…; 0,6·σ_s/E_s)',r.eps*1000,'‰','(7.9)'],['s_r,max','3,4·c + 0,425·k₁·k₂·ϕ/ρ_p,eff',r.srmax*1000,'mm','(7.11)'],['w_k','s_r,max·(ε_sm − ε_cm)',r.wk,'mm','w_max = 0,4 mm']]],
+ ['11. Słup wewnętrzny w piwnicy',[
+  ['N_Ed','n_s·V_Ed,w + γ_G·25·b_c²·H',r.NEd,'kN',`n_s = ${p.ns}`],['N_Rd','b_c²·f_cd + A_s·σ_s',r.NRd,'kN',`A_s = ${fx(r.Asc*1e4,2)} cm², σ_s = ${fx(r.ssc,0)} MPa`],['η_N','N_Ed / N_Rd',r.eN,'–','bez efektów II rzędu']]]];
+ $('tokout').innerHTML=S.map(([t,rows])=>`<h3>${esc(t)}</h3><div class="scroll"><table class="stack"><thead><tr><th>Wielkość</th><th>Wzór</th><th class="n">Wartość</th><th>Jedn.</th><th>Uwagi</th></tr></thead><tbody>${rows.map(([a,b,c,u,n])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td class="n">${fx(c,u==='–'?3:2)}</td><td>${esc(u)}</td><td class="r">${esc(n)}</td></tr>`).join('')}</tbody></table></div>`).join('')+
+ `<h3>12. Zestawienie wskaźników wykorzystania</h3><div class="scroll"><table class="stack"><thead><tr><th>Warunek</th><th>Stan</th><th class="n">η</th><th>Ocena</th></tr></thead><tbody>${r.eta.map(([n,e,s])=>`<tr><td>${esc(n)}</td><td>${s}</td><td class="n">${fx(e,3)}</td><td class="${e>1?'no':''}">${e>1?'niespełniony':'spełniony'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- ugięcia ---------- */
+function ug(r){
+ const rows=[['Pole wewnętrzne','w'],['Pole skrajne','s'],['Pole narożne','n']];
+ const v={A:{w:r.A.w.a,s:r.A.s.a,n:r.A.n.a},B:r.B,C:r.C};
+ $('ugt').innerHTML=`<thead><tr><th class="name">Pole</th><th class="n">Wariant A [mm]</th><th class="n">Wariant B [mm]</th><th class="n">Wariant C [mm]</th><th class="n">a_lim [mm]</th></tr></thead><tbody>`+
+  rows.map(([n,k])=>`<tr><td class="name">${n}</td>${['A','B','C'].map(x=>`<td class="n ${v[x][k]>r.alim?'no':''}">${fx(v[x][k],1)}</td>`).join('')}<td class="n">${fx(r.alim,1)}</td></tr>`).join('')+
+  `<tr><td class="name">Parametry</td><td class="n">ζ = ${fx(r.zeta,3)}</td><td class="n">ζ_ms = ${fx(r.B.zms,3)}</td><td class="n">k_r = ${fx(r.C.kr,3)}, M_t = ${fx(r.C.Mt,0)} kNm</td><td></td></tr></tbody>`;
+ bars($('ugbars'),rows.flatMap(([n,k])=>['A','C'].map(x=>[`${n}, wariant ${x}`,v[x][k]/r.alim])));
+}
+
+/* ---------- Robot ---------- */
+const ROB=[
+ ['V_w','Siła przebijająca – słup B2','kN',1045.0,null,r=>r.P.w.V],['V_s','Siła przebijająca – słup A2','kN',502.4,null,r=>r.P.s.V],['V_n','Siła przebijająca – słup A1','kN',233.5,null,r=>r.P.n.V],
+ ['MB','M_B – całe pasmo 8 m','kNm',607.85,null,r=>r.MB],['mBcs','m_B – pasmo słupowe','kNm/m',128.74,null,r=>r.mBcs],['M1','M_1 – całe pasmo 8 m','kNm',490.17,null,r=>r.M1],['m1cs','m_1 – pasmo słupowe','kNm/m',67.23,null,r=>r.m1cs],
+ ['N','N_Ed – słup B2 w piwnicy','kN',6352.6,null,r=>r.NEd],
+ ['aw','Ugięcie – pole wewnętrzne','mm',14,18,r=>r.A.w.a],['as','Ugięcie – pole skrajne','mm',25,null,r=>r.A.s.a],['an','Ugięcie – pole narożne','mm',29,null,r=>r.A.n.a]];
+function robForm(){ $('rob').innerHTML=ROB.map(([id,n,u,a,b])=>`<div class="f"><label for="r_${id}">${esc(n)} <small>[${u}]</small></label><input id="r_${id}" type="number" step="any" value="${a}" aria-label="${esc(n)} od"><input id="r_${id}b" type="number" step="any" value="${b??''}" placeholder="do" aria-label="${esc(n)} do"></div>`).join(''); }
+function delta(app,lo,hi){const d=x=>Math.abs(app-x)/x*100;if(!Number.isFinite(hi))return[d(lo),d(lo)];const a=d(lo),b=d(hi);let mn=Math.min(a,b),mx=Math.max(a,b);if(app>=Math.min(lo,hi)&&app<=Math.max(lo,hi))mn=0;return[mn,mx];}
+function rob(r,p){
+ const same=KEYS.every(k=>p[k]===DEF[k]);
+ $('rwarn').innerHTML=same?'':'<span class="warn">Dane różnią się od modelu MES z pracy – porównanie z Robotem pokazuje tylko orientacyjne różnice.</span>';
+ const rows=ROB.map(([id,n,u,,,g])=>{const lo=parseFloat($('r_'+id).value),hi=parseFloat($('r_'+id+'b').value);const app=g(r);
+  const ext=k=>id[0]==='a'&&k;const [a,b]=delta(app,lo,hi);
+  const rv=Number.isFinite(hi)?`${fx(lo,1)}–${fx(hi,1)}`:fx(lo,1);
+  const ds=Math.abs(a-b)<0.05?fx(a,1)+' %':`${fx(a,0)}–${fx(b,0)} %`;
+  return `<tr><td>${esc(n)}</td><td class="n">${fx(app,1)}</td><td class="n">${rv}</td><td>${u}</td><td class="n">${Number.isFinite(lo)?ds:'–'}</td></tr>`;}).join('');
+ const vC=[['Ugięcie pole wewnętrzne – wariant C','aw',r.C.w],['Ugięcie pole skrajne – wariant C','as',r.C.s],['Ugięcie pole narożne – wariant C','an',r.C.n]].map(([n,id,app])=>{const lo=parseFloat($('r_'+id).value),hi=parseFloat($('r_'+id+'b').value);const [a,b]=delta(app,lo,hi);const ds=Math.abs(a-b)<0.05?fx(a,1)+' %':`${fx(a,0)}–${fx(b,0)} %`;const rv=Number.isFinite(hi)?`${fx(lo,1)}–${fx(hi,1)}`:fx(lo,1);return `<tr><td>${n}</td><td class="n">${fx(app,1)}</td><td class="n">${rv}</td><td>mm</td><td class="n">${ds}</td></tr>`}).join('');
+ $('rtab').innerHTML=`<thead><tr><th>Wielkość</th><th class="n">Aplikacja</th><th class="n">Robot MES</th><th>Jedn.</th><th class="n">Δ</th></tr></thead><tbody>${rows}${vC}</tbody>`;
+}
+
+/* ---------- Mathcad ---------- */
+const MC=[['p_Ed','kN/m²',15.193125,r=>r.pEd],['p_qp','kN/m²',9.01,r=>r.pqp],['M_B','kNm',865.242144,r=>r.MB],['M_1','kNm',677.260512,r=>r.M1],['m_B,cs','kNm/m',162.232902,r=>r.mBcs],['m_1,cs','kNm/m',101.5890768,r=>r.m1cs],
+ ['A_s,B','cm²/m',19.18023206060606,r=>r.AsB*1e4],['A_s,1','cm²/m',11.55096889096604,r=>r.As1*1e4],['A_s,1,ms','cm²/m',7.700645927310694,r=>r.As1ms*1e4],['v_Rd,c','MPa',0.7628821494713307,r=>r.vRdc],
+ ['V_Ed,w','kN',972.36,r=>r.P.w.V],['η_v,w','–',1.5273722423084442,r=>r.P.w.ev],['η_v,s','–',1.6237005641037585,r=>r.P.s.ev],['η_v,n','–',1.5689317130845295,r=>r.P.n.ev],['η_0,n','–',0.7007791509930965,r=>r.P.n.e0],['A_sw,w','mm²',942.262965815318,r=>r.P.w.Asw],
+ ['λ_lim','–',23.24200537001369,r=>r.lamlim],['η_l/d','–',1.6084316725235934,r=>r.eld],['ζ','–',0.8429721817279577,r=>r.zeta],['r_I','–',2.132607214034202,r=>r.rI],
+ ['a_w (A)','mm',30.604935794632816,r=>r.A.w.a],['a_s (A)','mm',52.8266006628169,r=>r.A.s.a],['a_n (A)','mm',63.52592078453516,r=>r.A.n.a],
+ ['a_w (B)','mm',15.656649696969698,r=>r.B.w],['a_s (B)','mm',47.968407681076386,r=>r.B.s],['a_n (B)','mm',61.17786924783211,r=>r.B.n],['a_s (C)','mm',25.096513869486813,r=>r.C.s],['a_n (C)','mm',25.66694720945546,r=>r.C.n],
+ ['w_k','mm',0.1746717958425629,r=>r.wk],['N_Ed','kN',6015.56625,r=>r.NEd],['η_N','–',0.9454791598132061,r=>r.eN]];
+function mcd(r,p){
+ const same=KEYS.every(k=>p[k]===DEF[k]);
+ if(!same){$('mstat').textContent='Dane zmienione – porównanie z arkuszem Mathcad dotyczy tylko danych modelu z pracy (przycisk „Dane modelu z pracy”).';$('mtab').innerHTML='';return;}
+ let mx=0;const rows=MC.map(([n,u,m,g])=>{const a=g(r),d=Math.abs(a-m)/Math.abs(m)*100;mx=Math.max(mx,d);return `<tr><td class="name">${esc(n)}</td><td class="n">${fx(m,4)}</td><td class="n">${fx(a,4)}</td><td>${esc(u)}</td><td class="n">${fx(d,4)} %</td></tr>`}).join('');
+ $('mstat').textContent=`Sprawdzono ${MC.length} wielkości – największa różnica ${fx(mx,4)} %. ${mx<0.01?'Wyniki aplikacji są zgodne z arkuszem Mathcad.':'Uwaga: wyniki różnią się od arkusza.'}`;
+ $('mtab').innerHTML=`<thead><tr><th class="name">Wielkość</th><th class="n">Mathcad</th><th class="n">Aplikacja</th><th>Jedn.</th><th class="n">Δ</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+/* ---------- analiza parametryczna ---------- */
+let PAR='h';
+const PR={h:{n:'h [mm]',v:[180,200,220,240,250,260,280,300,320]},L:{n:'L [m]',v:[6,6.5,7,7.5,8,8.5,9]},qk:{n:'q_k [kN/m²]',v:[2,2.5,3,4,5]},bc:{n:'b_c [mm]',v:[350,400,450,500,550,600,700]}};
+const SER=[['Przebicie (max)','#111111',r=>Math.max(r.P.w.ev,r.P.s.ev,r.P.n.ev)],['Lico słupa (max)','#7a7a74',r=>Math.max(r.P.w.e0,r.P.s.e0,r.P.n.e0)],['Ugięcie A (max)','#1f5fd1',r=>Math.max(r.A.w.a,r.A.s.a,r.A.n.a)/r.alim],['Ugięcie C (max)','#58a6ff',r=>Math.max(r.C.w,r.C.s,r.C.n)/r.alim],['Smukłość l/d','#c04f15',r=>r.eld],['Rysy','#2e8b57',r=>r.ew],['Słup w piwnicy','#9b59b6',r=>r.eN]];
+let PDATA=[];
+function param(p){
+ const cfg=PR[PAR];PDATA=cfg.v.map(x=>{const q={...p,[PAR]:x};const r=calc(q);const ys=SER.map(s=>s[2](r));const gi=ys.indexOf(Math.max(...ys));return{x,ys,gov:SER[gi][0],gmax:ys[gi]}});
+ $('pleg').innerHTML=SER.map(([n,c])=>`<span style="--c:${c}">${n}</span>`).join('');
+ $('ptab').innerHTML=`<thead><tr><th class="name">${cfg.n}</th>${SER.map(s=>`<th class="n">${s[0]}</th>`).join('')}<th>Decyduje</th></tr></thead><tbody>${PDATA.map(d=>`<tr><td class="name">${fx(d.x,PAR==='L'?2:PAR==='qk'?1:0)}</td>${d.ys.map(y=>`<td class="n ${y>1?'no':''}">${fx(y,2)}</td>`).join('')}<td>${esc(d.gov)}</td></tr>`).join('')}</tbody>`;
+ draw();
+}
+function draw(){
+ const svg=$('pchart'),W=svg.clientWidth||800,H=380,ml=44,mr=14,mt=14,mb=40;if(!PDATA.length)return;
+ const xs=PDATA.map(d=>d.x),x0=Math.min(...xs),x1=Math.max(...xs),ymax=Math.max(2,Math.ceil(Math.max(...PDATA.flatMap(d=>d.ys))*2)/2);
+ const X=x=>ml+(x-x0)/(x1-x0||1)*(W-ml-mr),Y=y=>mt+(1-y/ymax)*(H-mt-mb);
+ let g='';for(let y=0;y<=ymax+1e-9;y+=0.5)g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)" stroke-width="${y===1?0:1}"/><text x="${ml-6}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fx(y,1)}</text>`;
+ g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--bad)" stroke-width="2"/><text x="${W-mr}" y="${Y(1)-6}" text-anchor="end" font-size="12" fill="var(--bad)">η = 1</text>`;
+ xs.forEach(x=>g+=`<text x="${X(x)}" y="${H-mb+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${fx(x,PAR==='L'?1:PAR==='qk'?1:0)}</text>`);
+ g+=`<text x="${(W+ml)/2}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(PR[PAR].n)}</text>`;
+ SER.forEach(([n,c],i)=>{g+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${PDATA.map(d=>X(d.x)+','+Y(d.ys[i])).join(' ')}"/>`;PDATA.forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.ys[i])}" r="3" fill="${c}"/>`)});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe($('pchart'));
+
+/* ---------- start ---------- */
+let LAST=null;
+function run(){const p=read(),r=calc(p);LAST={p,r};plan(r,p);
+ const gi=r.eta.reduce((a,e,i)=>e[1]>r.eta[a][1]?i:a,0);$('gmax').textContent='η = '+fx(r.eta[gi][1],2);$('gname').textContent=r.eta[gi][0]+' ('+r.eta[gi][2]+')';
+ bars($('gbars'),r.eta.filter((e,i)=>[0,1,2,7,8,9,10,11,12].includes(i)).map(e=>[e[0].replace(' (bez zbrojenia)','').replace(' (wariant A)',' – A'),e[1]]));
+ tok(r,p);ug(r);rob(r,p);mcd(r,p);param(p);}
+robForm();
+$('inp').addEventListener('input',run);$('inp').addEventListener('change',run);$('rob').addEventListener('input',()=>LAST&&rob(LAST.r,LAST.p));
+$('inp').addEventListener('submit',e=>e.preventDefault());$('rob').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',()=>{for(const k of KEYS)$(k).value=DEF[k];run();});
+document.querySelectorAll('#dane .seg button').forEach(b=>b.addEventListener('click',()=>{VAR=b.dataset.v;document.querySelectorAll('#dane .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));LAST&&plan(LAST.r,LAST.p);}));
+document.querySelectorAll('#pseg button').forEach(b=>b.addEventListener('click',()=>{PAR=b.dataset.p;document.querySelectorAll('#pseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));LAST&&param(LAST.p);}));
+$('copy').addEventListener('click',async()=>{if(!LAST)return;const{r,p}=LAST;
+ const t=[`EuroSlab – wyniki (L=${p.L} m, h=${p.h} mm, b_c=${p.bc} mm, ${p.cls}, q_k=${p.qk} kN/m²)`,...r.eta.map(e=>`${e[0]}: η = ${fx(e[1],3)}`),`Ugięcia A: ${fx(r.A.w.a,1)} / ${fx(r.A.s.a,1)} / ${fx(r.A.n.a,1)} mm`,`Ugięcia B: ${fx(r.B.w,1)} / ${fx(r.B.s,1)} / ${fx(r.B.n,1)} mm`,`Ugięcia C: ${fx(r.C.w,1)} / ${fx(r.C.s,1)} / ${fx(r.C.n,1)} mm`].join('\n');
+ try{await navigator.clipboard.writeText(t);$('copymsg').textContent='Skopiowano wyniki do schowka.';}catch(e){$('copymsg').textContent='Nie udało się skopiować – zaznacz wyniki ręcznie.';}});
+run();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
